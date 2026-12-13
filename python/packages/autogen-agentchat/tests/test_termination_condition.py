@@ -431,3 +431,16 @@ async def test_functional_termination() -> None:
     assert termination.terminated
     await termination.reset()
     assert await termination([TextMessage(content="Hello", source="user")]) is None
+
+
+@pytest.mark.asyncio
+async def test_or_termination_raises_terminated_exception_when_already_terminated() -> None:
+    from autogen_agentchat.base import TerminatedException
+
+    termination = TextMentionTermination("STOP") | MaxMessageTermination(5)
+    stop_msg = await termination([TextMessage(content="STOP", source="user")])
+    assert stop_msg is not None
+    assert termination.terminated
+
+    with pytest.raises(TerminatedException):
+        await termination([TextMessage(content="more", source="user")])
