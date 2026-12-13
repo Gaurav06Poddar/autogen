@@ -431,3 +431,13 @@ async def test_functional_termination() -> None:
     assert termination.terminated
     await termination.reset()
     assert await termination([TextMessage(content="Hello", source="user")]) is None
+
+
+@pytest.mark.asyncio
+async def test_text_mention_termination_preserves_sources_on_dump_load() -> None:
+    original = TextMentionTermination("DONE", sources=["reviewer"])
+    dumped = original.dump_component()
+    loaded = TextMentionTermination.load_component(dumped)
+
+    assert await loaded([TextMessage(content="DONE", source="coder")]) is None
+    assert await loaded([TextMessage(content="DONE", source="reviewer")]) is not None
